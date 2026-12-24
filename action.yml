@@ -1,0 +1,94 @@
+name: Video downloader for YouTube, TikTok and Instagram
+description: Download videos or their sound in a workflow, from YouTube, Shorts, TikTok, Instagram, Facebook, X and other sites. Also the ones that refuse GitHub's machines.
+author: Suprsonic
+branding:
+  icon: download-cloud
+  color: blue
+
+inputs:
+  links:
+    description: The links, one a line or in any text, or the path of a file that holds them. A playlist, a channel or a profile gives its videos.
+    required: true
+  api-key:
+    description: A Suprsonic key, for the videos their sites refuse to GitHub's machines. Without one, only what the sites give free is downloaded.
+    default: ""
+  folder:
+    description: Where the videos are saved.
+    default: videos
+  format:
+    description: mp4, or the sound alone as mp3 or m4a.
+    default: mp4
+  quality:
+    description: The most lines a video may have. 360, 480, 720, 1080 or best.
+    default: "1080"
+  limit:
+    description: At most this many videos of each playlist or channel, the newest first.
+    default: ""
+  archive:
+    description: A text file of the links already downloaded. They are skipped, and each new one is added to it. Keep it with actions/cache or in the repository.
+    default: ""
+  max-credits:
+    description: Use at most this many credits in this run.
+    default: ""
+  api-first:
+    description: Set to true to use the key without trying the site first. Faster where the site always refuses.
+    default: "false"
+  workers:
+    description: Videos at the same time.
+    default: "4"
+  strict:
+    description: Set to true to fail the step when any video did not arrive. Otherwise it fails only when none did.
+    default: "false"
+
+outputs:
+  folder:
+    description: The folder with the videos.
+    value: ${{ steps.download.outputs.folder }}
+  files:
+    description: The saved files, a JSON list of paths.
+    value: ${{ steps.download.outputs.files }}
+  count:
+    description: How many videos were saved.
+    value: ${{ steps.download.outputs.count }}
+  failed:
+    description: How many did not arrive.
+    value: ${{ steps.download.outputs.failed }}
+  credits:
+    description: The credits this run used.
+    value: ${{ steps.download.outputs.credits }}
+  report:
+    description: A CSV with one row a link, its file, title, uploader, length, and why it failed.
+    value: ${{ steps.download.outputs.report }}
+
+runs:
+  using: composite
+  steps:
+    # A Python of its own, so the one your job uses stays as it is.
+    - id: python
+      uses: actions/setup-python@v7
+      with:
+        python-version: "3.13"
+        update-environment: false
+    - id: download
+      shell: bash
+      env:
+        PYTHON: ${{ steps.python.outputs.python-path }}
+        PIP_DISABLE_PIP_VERSION_CHECK: "1"
+        PYTHONUTF8: "1"
+        IN_LINKS: ${{ inputs.links }}
+        IN_API_KEY: ${{ inputs.api-key }}
+        IN_FOLDER: ${{ inputs.folder }}
+        IN_FORMAT: ${{ inputs.format }}
+        IN_QUALITY: ${{ inputs.quality }}
+        IN_LIMIT: ${{ inputs.limit }}
+        IN_ARCHIVE: ${{ inputs.archive }}
+        IN_MAX_CREDITS: ${{ inputs.max-credits }}
+        IN_API_FIRST: ${{ inputs.api-first }}
+        IN_WORKERS: ${{ inputs.workers }}
+        IN_STRICT: ${{ inputs.strict }}
+      run: |
+        home="$RUNNER_TEMP/download-video-action"
+        "$PYTHON" -m venv "$home"
+        bin="$home/bin"; [ -d "$bin" ] || bin="$home/Scripts"
+        "$bin/python" -m pip install --quiet --upgrade "bulk-video-downloader>=0.1.6,<0.2"
+        "$bin/python" "$GITHUB_ACTION_PATH/run.py"
