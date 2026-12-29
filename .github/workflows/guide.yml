@@ -1,0 +1,71 @@
+name: The guide's workflows
+
+# By hand. The workflows of https://suprsonic.ai/articles/download-youtube-video-github-actions, as printed there.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  other-sites:
+    runs-on: ubuntu-latest
+    steps:
+      - run: pip install -U "yt-dlp[default,deno]"
+      - run: yt-dlp -f b -o "videos/%(id)s.%(ext)s" "$LINK"
+        env:
+          LINK: https://www.tiktok.com/@scout2015/video/6718335390845095173
+      - uses: actions/upload-artifact@v7
+        with:
+          name: other-sites
+          path: videos
+
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - id: videos
+        uses: founden-bot/download-video-action@v1
+        with:
+          links: |
+            https://www.youtube.com/watch?v=jNQXAC9IVRw
+            https://www.tiktok.com/@scout2015/video/6718335390845095173
+          quality: 720
+          api-key: ${{ secrets.SUPRSONIC_API_KEY }}
+      - run: echo "${{ steps.videos.outputs.count }} saved"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: action
+          path: videos
+
+  plugin:
+    runs-on: ubuntu-latest
+    steps:
+      - run: pip install -U "yt-dlp[default,deno]" yt-dlp-suprsonic
+      - run: yt-dlp -f b -o "videos/%(id)s.%(ext)s" "$LINK"
+        env:
+          LINK: https://www.youtube.com/watch?v=jNQXAC9IVRw
+          SUPRSONIC_API_KEY: ${{ secrets.SUPRSONIC_API_KEY }}
+      - run: ls -la videos && test "$(ls videos | wc -l)" -eq 1
+
+  every-day:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/cache@v6
+        with:
+          path: downloaded.txt
+          key: downloaded-${{ github.run_id }}
+          restore-keys: downloaded-
+      - id: videos
+        uses: founden-bot/download-video-action@v1
+        with:
+          links: https://www.youtube.com/@NASA/shorts
+          limit: 2
+          archive: downloaded.txt
+          api-key: ${{ secrets.SUPRSONIC_API_KEY }}
+      - run: echo "new ${{ steps.videos.outputs.count }}" && cat downloaded.txt
+      - if: steps.videos.outputs.count != '0'
+        uses: actions/upload-artifact@v7
+        with:
+          name: every-day
+          path: videos
