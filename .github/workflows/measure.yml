@@ -1,0 +1,42 @@
+name: What arrives on GitHub's machines
+
+# By hand. Sixteen public videos, by yt-dlp alone on each kind of machine, then by this action with a key.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  alone:
+    name: yt-dlp alone, ${{ matrix.os }} (${{ matrix.machine }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        machine: [1, 2]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pip install -q "yt-dlp[default,deno]"
+      - run: python tests/measure.py
+
+  with-a-key:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - id: videos
+        uses: founden-bot/download-video-action@v1
+        with:
+          links: tests/sixteen.txt
+          quality: 720
+          api-key: ${{ secrets.SUPRSONIC_API_KEY }}
+      - run: |
+          echo "saved ${{ steps.videos.outputs.count }}, failed ${{ steps.videos.outputs.failed }}, credits ${{ steps.videos.outputs.credits }}" | tee -a "$GITHUB_STEP_SUMMARY"
+          ls -la videos | head -30
