@@ -48,7 +48,7 @@ The fixes you find for yt-dlp (another player client, a browser's fingerprint, P
 | Its sound only | 2 credits |
 | A video that does not arrive | nothing |
 
-500 credits are $9 once and do not expire: about 166 videos. 2,500 are $29: about 833
+500 credits are $9 once, valid for 12 months: about 166 videos. 2,500 are $29: about 833
 ([prices](https://suprsonic.ai/plans?utm_source=download-video-action&utm_medium=readme)).
 
 ## Whole workflows
