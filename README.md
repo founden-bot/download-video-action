@@ -28,6 +28,9 @@ The same machine then got 10 of 10.
 The fixes you find for yt-dlp (another player client, a browser's fingerprint, PO tokens) are
 [tried on GitHub's machines every Monday](https://github.com/founden-bot/yt-dlp-fixes-tested): look there before you spend an evening on one.
 
+What arrives on Linux, Windows and macOS machines, site by site, and the ways to get the YouTube video with and without a key:
+[Download a YouTube video in GitHub Actions](https://suprsonic.ai/articles/download-youtube-video-github-actions?utm_source=download-video-action&utm_medium=readme).
+
 1. [Get a key](https://suprsonic.ai/get-api-key?utm_source=download-video-action&utm_medium=readme). It comes with 25 free
    credits, enough for 8 videos, and needs no card.
 2. Save it in your repository: **Settings > Secrets and variables > Actions > New repository secret**, with the name
