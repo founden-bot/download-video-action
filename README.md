@@ -56,6 +56,10 @@ What arrives on Linux, Windows and macOS machines, site by site, and the ways to
 
 ## Whole workflows
 
+For a playlist that goes straight into an S3 or R2 bucket, use the
+[YouTube to S3 action](https://github.com/founden-bot/youtube-to-s3#github-actions).
+It checks the bucket on each run, so you can resume without keeping a cache on GitHub.
+
 ### Every new video of a channel, once a day
 
 `archive` is the list of what earlier runs downloaded. The cache carries it from one run to the next, so each video is
